@@ -31,8 +31,8 @@
       <p class="note">Parelles o gent que viu junta: cap dels dos li farà el regal a l'altre.</p>
       <div class="row" style="margin-top:10px"><select id="exA"></select><select id="exB"></select><button id="exAdd">Afegir</button></div>
       <div class="chips" id="exList"></div>
-      <div class="row" style="margin-top:12px"><button id="exSave">Desar exclusions</button></div>
       <p id="exMsg" class="ok"></p>
+      <p id="exErr" class="err"></p>
     </section>
 
     <section>
@@ -85,19 +85,48 @@
   $('fKey').addEventListener('submit', e => { e.preventDefault(); key = $('key').value; load(); });
   $('reload').addEventListener('click', load);
 
+  // Comprova si amb aquestes exclusions hi ha almenys una combinació possible
+  function possible(ex) {
+    const ids = S.personas.map(p => p.id);
+    if (ids.length < 3) return true;
+    const bad = (g, r) => g === r || ex.some(([a, b]) => (a === g && b === r) || (a === r && b === g));
+    for (let t = 0; t < 20000; t++) {
+      const r = ids.slice();
+      for (let i = r.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [r[i], r[j]] = [r[j], r[i]]; }
+      if (ids.every((g, i) => !bad(g, r[i]))) return true;
+    }
+    return false;
+  }
+
+  async function saveEx(next, okMsg) {
+    $('exMsg').textContent = ''; $('exErr').textContent = '';
+    const prev = S.exclusiones;
+    S.exclusiones = next; render();
+    try {
+      await api({ action: 'admin_save_exclusions', key, exclusiones: next });
+      $('exMsg').textContent = okMsg;
+    } catch (e) {
+      S.exclusiones = prev; render();
+      $('exErr').textContent = 'No s\'ha pogut desar: ' + e.message;
+    }
+  }
+
   $('exAdd').addEventListener('click', () => {
     const a = $('exA').value, b = $('exB').value;
-    if (!a || !b || a === b) return;
-    if (!S.exclusiones.some(([x, y]) => (x === a && y === b) || (x === b && y === a))) S.exclusiones.push([a, b]);
-    $('exMsg').textContent = 'Recorda desar.'; render();
+    $('exMsg').textContent = ''; $('exErr').textContent = '';
+    if (!a || !b) return;
+    if (a === b) { $('exErr').textContent = 'Tria dues persones diferents.'; return; }
+    if (S.exclusiones.some(([x, y]) => (x === a && y === b) || (x === b && y === a))) { $('exErr').textContent = 'Aquesta exclusió ja hi és.'; return; }
+    const next = S.exclusiones.concat([[a, b]]);
+    if (!possible(next)) {
+      $('exErr').textContent = `Amb aquesta exclusió el sorteig seria impossible: amb ${S.personas.length} persones no queden combinacions. Amb 3 persones no se'n pot posar cap; com més gent, més exclusions caben.`;
+      return;
+    }
+    saveEx(next, 'Exclusió desada.');
   });
   $('exList').addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return;
-    S.exclusiones.splice(+b.dataset.i, 1); $('exMsg').textContent = 'Recorda desar.'; render();
-  });
-  $('exSave').addEventListener('click', async () => {
-    try { await api({ action: 'admin_save_exclusions', key, exclusiones: S.exclusiones }); $('exMsg').textContent = 'Exclusions desades.'; }
-    catch (e) { $('err').textContent = e.message; }
+    saveEx(S.exclusiones.filter((_, i) => i !== +b.dataset.i), 'Exclusió eliminada.');
   });
 
   $('people').addEventListener('click', async e => {
