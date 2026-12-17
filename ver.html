@@ -1,38 +1,38 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="ca">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
-<title>Amigo invisible · Mi resultado</title>
+<title>Amic invisible · El meu resultat</title>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<header><div><h1>Tu amigo invisible</h1><p>Solo tú puedes ver esta página. No la enseñes.</p></div></header>
+<header><div><h1>El teu amic invisible</h1><p>Només tu pots veure aquesta pàgina. No l'ensenyis.</p></div></header>
 <main>
-  <section id="loading"><p>Cargando…</p></section>
+  <section id="loading"><p>Carregant…</p></section>
 
   <section id="login" class="hide">
-    <h2>Entra con tu código</h2>
+    <h2>Entra amb el teu codi</h2>
     <form id="f">
-      <label for="email">Tu email</label>
+      <label for="email">El teu correu</label>
       <input id="email" type="email" required autocomplete="email">
-      <label for="codigo">Tu código</label>
+      <label for="codigo">El teu codi</label>
       <input id="codigo" required maxlength="6" autocapitalize="characters" autocomplete="off">
-      <button class="go" id="btn">Ver</button>
+      <button class="go" id="btn">Veure</button>
     </form>
   </section>
 
   <section id="pending" class="hide">
-    <h2>Aún no se ha hecho el sorteo</h2>
+    <h2>Encara no s'ha fet el sorteig</h2>
     <p id="pendingTxt"></p>
   </section>
 
   <section id="result" class="hide">
     <p id="hola"></p>
-    <p>Te toca regalar a</p>
+    <p>Et toca fer el regal a</p>
     <p class="big" id="quien"></p>
-    <h2>Lo que le gustaría</h2>
+    <h2>El que li agradaria</h2>
     <p class="prefs" id="prefs"></p>
     <p class="note" id="meta"></p>
   </section>
@@ -48,13 +48,13 @@
 
   function render(r) {
     if (r.pendiente) {
-      $('pendingTxt').textContent = `Hola ${r.nombre}, cuando el organizador haga el sorteo te llegará un email.`;
+      $('pendingTxt').textContent = `Hola ${r.nombre}, quan l'organitzador faci el sorteig t'arribarà un correu.`;
       show('pending'); return;
     }
     $('hola').textContent = `Hola ${r.nombre},`;
     $('quien').textContent = r.regalaA;
-    $('prefs').textContent = r.preferencias || 'No ha dejado preferencias. ¡Toca investigar!';
-    $('meta').textContent = `Presupuesto: ${r.presupuesto} · Entrega: ${r.fecha}`;
+    $('prefs').textContent = r.preferencias || 'No ha deixat preferències. Toca investigar!';
+    $('meta').textContent = `Pressupost: ${r.presupuesto} · Lliurament: ${r.fecha}`;
     show('result');
   }
 

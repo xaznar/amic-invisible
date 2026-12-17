@@ -1,38 +1,38 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="ca">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Amigo invisible · Apúntate</title>
+<title>Amic invisible · Apunta't</title>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<header><div><h1 id="evento">Amigo invisible</h1><p id="reglas">Apúntate y cuéntanos qué te gustaría recibir.</p></div></header>
+<header><div><h1 id="evento">Amic invisible</h1><p id="reglas">Apunta't i explica'ns què t'agradaria rebre.</p></div></header>
 <main>
   <section id="formBox">
-    <h2>Apúntate</h2>
+    <h2>Apunta't</h2>
     <form id="f">
-      <label for="nombre">Tu nombre</label>
+      <label for="nombre">El teu nom</label>
       <input id="nombre" required maxlength="60" autocomplete="name">
-      <label for="email">Tu email</label>
+      <label for="email">El teu correu</label>
       <input id="email" type="email" required maxlength="120" autocomplete="email">
-      <label for="prefs">¿Qué te gustaría que te regalaran?</label>
-      <textarea id="prefs" maxlength="1000" placeholder="Ideas, tallas, colores, aficiones… y lo que NO quieres"></textarea>
-      <button class="go" id="btn">Apuntarme</button>
+      <label for="prefs">Què t'agradaria que et regalessin?</label>
+      <textarea id="prefs" maxlength="1000" placeholder="Idees, talles, colors, aficions… i el que NO vols"></textarea>
+      <button class="go" id="btn">Apuntar-me</button>
       <p id="err" class="err"></p>
     </form>
   </section>
 
   <section id="done" class="hide">
-    <h2>¡Ya estás dentro!</h2>
-    <p>Tu código es:</p>
+    <h2>Ja hi ets!</h2>
+    <p>El teu codi és:</p>
     <p class="code" id="code"></p>
-    <p>También te lo hemos enviado por email. Cuando se haga el sorteo te llegará otro email con un enlace para ver a quién le regalas.</p>
+    <p>També te l'hem enviat per correu. Quan es faci el sorteig t'arribarà un altre correu amb un enllaç per veure a qui has de fer el regal.</p>
   </section>
 
   <section id="closed" class="hide">
-    <h2>El sorteo ya se ha hecho</h2>
-    <p>Si ya te apuntaste, mira tu email o entra en <a href="ver.html">ver mi amigo invisible</a>.</p>
+    <h2>El sorteig ja s'ha fet</h2>
+    <p>Si ja t'hi vas apuntar, mira el correu o entra a <a href="ver.html">veure el meu amic invisible</a>.</p>
   </section>
 </main>
 <script src="config.js"></script>
@@ -41,14 +41,14 @@
   const $ = i => document.getElementById(i);
   api({ action: 'info' }).then(r => {
     $('evento').textContent = r.evento;
-    $('reglas').textContent = `Presupuesto: ${r.presupuesto} · Entrega: ${r.fecha}`;
+    $('reglas').textContent = `Pressupost: ${r.presupuesto} · Lliurament: ${r.fecha}`;
     if (r.cerrado) { $('formBox').classList.add('hide'); $('closed').classList.remove('hide'); }
   }).catch(() => {});
 
   $('f').addEventListener('submit', async e => {
     e.preventDefault();
     $('err').textContent = '';
-    $('btn').disabled = true; $('btn').textContent = 'Apuntando…';
+    $('btn').disabled = true; $('btn').textContent = 'Apuntant…';
     try {
       const r = await api({ action: 'register', nombre: $('nombre').value, email: $('email').value, preferencias: $('prefs').value });
       $('code').textContent = r.codigo;
@@ -56,7 +56,7 @@
     } catch (err) {
       $('err').textContent = err.message;
     } finally {
-      $('btn').disabled = false; $('btn').textContent = 'Apuntarme';
+      $('btn').disabled = false; $('btn').textContent = 'Apuntar-me';
     }
   });
 }

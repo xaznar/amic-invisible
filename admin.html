@@ -1,19 +1,19 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="ca">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
-<title>Amigo invisible · Organizador</title>
+<title>Amic invisible · Organitzador</title>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<header><div><h1>Panel del organizador</h1><p>Participantes, exclusiones y sorteo.</p></div></header>
+<header><div><h1>Tauler de l'organitzador</h1><p>Participants, exclusions i sorteig.</p></div></header>
 <main>
   <section id="login">
     <h2>Entrar</h2>
     <form id="fKey">
-      <label for="key">Clave de organizador</label>
+      <label for="key">Clau d'organitzador</label>
       <input id="key" type="password" required autocomplete="current-password">
       <button class="go">Entrar</button>
     </form>
@@ -21,24 +21,24 @@
 
   <div id="panel" class="hide">
     <section>
-      <h2>Participantes (<span id="n">0</span>)</h2>
+      <h2>Participants (<span id="n">0</span>)</h2>
       <ul class="list" id="people"></ul>
-      <div class="row" style="margin-top:12px"><button class="ghost" id="reload">Actualizar</button></div>
+      <div class="row" style="margin-top:12px"><button class="ghost" id="reload">Actualitzar</button></div>
     </section>
 
     <section id="exBox">
-      <h2>Quién no puede tocarse</h2>
-      <p class="note">Parejas o gente que vive junta: ninguno le regalará al otro.</p>
-      <div class="row" style="margin-top:10px"><select id="exA"></select><select id="exB"></select><button id="exAdd">Añadir</button></div>
+      <h2>Qui no es pot tocar</h2>
+      <p class="note">Parelles o gent que viu junta: cap dels dos li farà el regal a l'altre.</p>
+      <div class="row" style="margin-top:10px"><select id="exA"></select><select id="exB"></select><button id="exAdd">Afegir</button></div>
       <div class="chips" id="exList"></div>
-      <div class="row" style="margin-top:12px"><button id="exSave">Guardar exclusiones</button></div>
+      <div class="row" style="margin-top:12px"><button id="exSave">Desar exclusions</button></div>
       <p id="exMsg" class="ok"></p>
     </section>
 
     <section>
-      <h2 id="drawTitle">Sorteo</h2>
-      <p id="drawTxt">Cuando estén todos apuntados, haz el sorteo. Cada participante recibirá un email con su enlace privado.</p>
-      <button class="go" id="draw">Hacer sorteo y enviar emails</button>
+      <h2 id="drawTitle">Sorteig</h2>
+      <p id="drawTxt">Quan tothom s'hi hagi apuntat, fes el sorteig. Cada participant rebrà un correu amb el seu enllaç privat.</p>
+      <button class="go" id="draw">Fer el sorteig i enviar els correus</button>
       <p id="drawMsg" class="ok"></p>
     </section>
   </div>
@@ -57,19 +57,19 @@
   function render() {
     $('n').textContent = S.personas.length;
     $('people').innerHTML = S.personas.map(p =>
-      `<li><span><b>${esc(p.nombre)}</b><br><small>${esc(p.email)}</small></span>${S.sorteado ? `<button class="ghost" data-id="${esc(p.id)}">Reenviar email</button>` : ''}</li>`
-    ).join('') || '<li>Todavía no se ha apuntado nadie.</li>';
+      `<li><span><b>${esc(p.nombre)}</b><br><small>${esc(p.email)}</small></span>${S.sorteado ? `<button class="ghost" data-id="${esc(p.id)}">Reenviar correu</button>` : ''}</li>`
+    ).join('') || "<li>Encara no s'hi ha apuntat ningú.</li>";
     const opts = S.personas.map(p => `<option value="${esc(p.id)}">${esc(p.nombre)}</option>`).join('');
     $('exA').innerHTML = opts; $('exB').innerHTML = opts;
     if (S.personas.length > 1) $('exB').selectedIndex = 1;
     $('exList').innerHTML = S.exclusiones.map(([a, b], i) =>
-      `<span class="chip">${esc(name(a))} y ${esc(name(b))}<button data-i="${i}" aria-label="Quitar">×</button></span>`).join('');
+      `<span class="chip">${esc(name(a))} i ${esc(name(b))}<button data-i="${i}" aria-label="Treure">×</button></span>`).join('');
     $('exBox').classList.toggle('hide', S.sorteado);
-    $('drawTitle').textContent = S.sorteado ? 'Sorteo hecho' : 'Sorteo';
+    $('drawTitle').textContent = S.sorteado ? 'Sorteig fet' : 'Sorteig';
     $('drawTxt').textContent = S.sorteado
-      ? 'Los emails ya se han enviado. Si alguien no lo recibe, usa “Reenviar email”. Repetir el sorteo cambia todas las parejas y vuelve a enviar los emails.'
-      : 'Cuando estén todos apuntados, haz el sorteo. Cada participante recibirá un email con su enlace privado.';
-    $('draw').textContent = S.sorteado ? 'Repetir sorteo' : 'Hacer sorteo y enviar emails';
+      ? "Els correus ja s'han enviat. Si algú no el rep, fes servir “Reenviar correu”. Repetir el sorteig canvia totes les parelles i torna a enviar els correus."
+      : "Quan tothom s'hi hagi apuntat, fes el sorteig. Cada participant rebrà un correu amb el seu enllaç privat.";
+    $('draw').textContent = S.sorteado ? 'Repetir sorteig' : 'Fer el sorteig i enviar els correus';
   }
 
   async function load() {
@@ -89,21 +89,21 @@
     const a = $('exA').value, b = $('exB').value;
     if (!a || !b || a === b) return;
     if (!S.exclusiones.some(([x, y]) => (x === a && y === b) || (x === b && y === a))) S.exclusiones.push([a, b]);
-    $('exMsg').textContent = 'Recuerda guardar.'; render();
+    $('exMsg').textContent = 'Recorda desar.'; render();
   });
   $('exList').addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return;
-    S.exclusiones.splice(+b.dataset.i, 1); $('exMsg').textContent = 'Recuerda guardar.'; render();
+    S.exclusiones.splice(+b.dataset.i, 1); $('exMsg').textContent = 'Recorda desar.'; render();
   });
   $('exSave').addEventListener('click', async () => {
-    try { await api({ action: 'admin_save_exclusions', key, exclusiones: S.exclusiones }); $('exMsg').textContent = 'Exclusiones guardadas.'; }
+    try { await api({ action: 'admin_save_exclusions', key, exclusiones: S.exclusiones }); $('exMsg').textContent = 'Exclusions desades.'; }
     catch (e) { $('err').textContent = e.message; }
   });
 
   $('people').addEventListener('click', async e => {
     const b = e.target.closest('button'); if (!b) return;
     b.disabled = true;
-    try { await api({ action: 'admin_resend', key, id: b.dataset.id }); b.textContent = 'Enviado'; }
+    try { await api({ action: 'admin_resend', key, id: b.dataset.id }); b.textContent = 'Enviat'; }
     catch (err) { $('err').textContent = err.message; b.disabled = false; }
   });
 
@@ -111,16 +111,16 @@
     const btn = $('draw');
     if (!armed) {
       armed = 1;
-      btn.textContent = S.sorteado ? '¿Seguro? Cambian todas las parejas. Toca otra vez' : `¿Seguro? Sortear entre ${S.personas.length}. Toca otra vez`;
+      btn.textContent = S.sorteado ? 'Segur? Canvien totes les parelles. Toca un altre cop' : `Segur? Sortejar entre ${S.personas.length}. Toca un altre cop`;
       setTimeout(() => { if (armed) { armed = 0; render(); } }, 5000);
       return;
     }
-    armed = 0; btn.disabled = true; btn.textContent = 'Sorteando y enviando…';
+    armed = 0; btn.disabled = true; btn.textContent = 'Sortejant i enviant…';
     $('drawMsg').textContent = ''; $('err').textContent = '';
     try {
       if (!S.sorteado) await api({ action: 'admin_save_exclusions', key, exclusiones: S.exclusiones });
       const r = await api({ action: 'admin_draw', key, repetir: S.sorteado });
-      $('drawMsg').textContent = `Hecho. Se han enviado ${r.enviados} emails.`;
+      $('drawMsg').textContent = `Fet. S'han enviat ${r.enviados} correus.`;
       await load();
     } catch (e) { $('err').textContent = e.message; render(); }
     finally { btn.disabled = false; }
