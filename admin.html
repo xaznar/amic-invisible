@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Amigo invisible · Organizador</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header><div><h1>Panel del organizador</h1><p>Participantes, exclusiones y sorteo.</p></div></header>
+<main>
+  <section id="login">
+    <h2>Entrar</h2>
+    <form id="fKey">
+      <label for="key">Clave de organizador</label>
+      <input id="key" type="password" required autocomplete="current-password">
+      <button class="go">Entrar</button>
+    </form>
+  </section>
+
+  <div id="panel" class="hide">
+    <section>
+      <h2>Participantes (<span id="n">0</span>)</h2>
+      <ul class="list" id="people"></ul>
+      <div class="row" style="margin-top:12px"><button class="ghost" id="reload">Actualizar</button></div>
+    </section>
+
+    <section id="exBox">
+      <h2>Quién no puede tocarse</h2>
+      <p class="note">Parejas o gente que vive junta: ninguno le regalará al otro.</p>
+      <div class="row" style="margin-top:10px"><select id="exA"></select><select id="exB"></select><button id="exAdd">Añadir</button></div>
+      <div class="chips" id="exList"></div>
+      <div class="row" style="margin-top:12px"><button id="exSave">Guardar exclusiones</button></div>
+      <p id="exMsg" class="ok"></p>
+    </section>
+
+    <section>
+      <h2 id="drawTitle">Sorteo</h2>
+      <p id="drawTxt">Cuando estén todos apuntados, haz el sorteo. Cada participante recibirá un email con su enlace privado.</p>
+      <button class="go" id="draw">Hacer sorteo y enviar emails</button>
+      <p id="drawMsg" class="ok"></p>
+    </section>
+  </div>
+  <p id="err" class="err"></p>
+</main>
+<script src="config.js"></script>
+<script>
+{
+  const $ = i => document.getElementById(i);
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  let key = '', S = { personas: [], exclusiones: [], sorteado: false }, armed = 0;
+  try { key = sessionStorage.getItem('ai-key') || ''; } catch (e) {}
+
+  const name = id => (S.personas.find(p => p.id === id) || {}).nombre || '?';
+
+  function render() {
+    $('n').textContent = S.personas.length;
+    $('people').innerHTML = S.personas.map(p =>
+      `<li><span><b>${esc(p.nombre)}</b><br><small>${esc(p.email)}</small></span>${S.sorteado ? `<button class="ghost" data-id="${esc(p.id)}">Reenviar email</button>` : ''}</li>`
+    ).join('') || '<li>Todavía no se ha apuntado nadie.</li>';
+    const opts = S.personas.map(p => `<option value="${esc(p.id)}">${esc(p.nombre)}</option>`).join('');
+    $('exA').innerHTML = opts; $('exB').innerHTML = opts;
+    if (S.personas.length > 1) $('exB').selectedIndex = 1;
+    $('exList').innerHTML = S.exclusiones.map(([a, b], i) =>
+      `<span class="chip">${esc(name(a))} y ${esc(name(b))}<button data-i="${i}" aria-label="Quitar">×</button></span>`).join('');
+    $('exBox').classList.toggle('hide', S.sorteado);
+    $('drawTitle').textContent = S.sorteado ? 'Sorteo hecho' : 'Sorteo';
+    $('drawTxt').textContent = S.sorteado
+      ? 'Los emails ya se han enviado. Si alguien no lo recibe, usa “Reenviar email”. Repetir el sorteo cambia todas las parejas y vuelve a enviar los emails.'
+      : 'Cuando estén todos apuntados, haz el sorteo. Cada participante recibirá un email con su enlace privado.';
+    $('draw').textContent = S.sorteado ? 'Repetir sorteo' : 'Hacer sorteo y enviar emails';
+  }
+
+  async function load() {
+    $('err').textContent = '';
+    try {
+      S = await api({ action: 'admin_list', key });
+      try { sessionStorage.setItem('ai-key', key); } catch (e) {}
+      $('login').classList.add('hide'); $('panel').classList.remove('hide');
+      render();
+    } catch (e) { $('err').textContent = e.message; $('login').classList.remove('hide'); }
+  }
+
+  $('fKey').addEventListener('submit', e => { e.preventDefault(); key = $('key').value; load(); });
+  $('reload').addEventListener('click', load);
+
+  $('exAdd').addEventListener('click', () => {
+    const a = $('exA').value, b = $('exB').value;
+    if (!a || !b || a === b) return;
+    if (!S.exclusiones.some(([x, y]) => (x === a && y === b) || (x === b && y === a))) S.exclusiones.push([a, b]);
+    $('exMsg').textContent = 'Recuerda guardar.'; render();
+  });
+  $('exList').addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    S.exclusiones.splice(+b.dataset.i, 1); $('exMsg').textContent = 'Recuerda guardar.'; render();
+  });
+  $('exSave').addEventListener('click', async () => {
+    try { await api({ action: 'admin_save_exclusions', key, exclusiones: S.exclusiones }); $('exMsg').textContent = 'Exclusiones guardadas.'; }
+    catch (e) { $('err').textContent = e.message; }
+  });
+
+  $('people').addEventListener('click', async e => {
+    const b = e.target.closest('button'); if (!b) return;
+    b.disabled = true;
+    try { await api({ action: 'admin_resend', key, id: b.dataset.id }); b.textContent = 'Enviado'; }
+    catch (err) { $('err').textContent = err.message; b.disabled = false; }
+  });
+
+  $('draw').addEventListener('click', async () => {
+    const btn = $('draw');
+    if (!armed) {
+      armed = 1;
+      btn.textContent = S.sorteado ? '¿Seguro? Cambian todas las parejas. Toca otra vez' : `¿Seguro? Sortear entre ${S.personas.length}. Toca otra vez`;
+      setTimeout(() => { if (armed) { armed = 0; render(); } }, 5000);
+      return;
+    }
+    armed = 0; btn.disabled = true; btn.textContent = 'Sorteando y enviando…';
+    $('drawMsg').textContent = ''; $('err').textContent = '';
+    try {
+      if (!S.sorteado) await api({ action: 'admin_save_exclusions', key, exclusiones: S.exclusiones });
+      const r = await api({ action: 'admin_draw', key, repetir: S.sorteado });
+      $('drawMsg').textContent = `Hecho. Se han enviado ${r.enviados} emails.`;
+      await load();
+    } catch (e) { $('err').textContent = e.message; render(); }
+    finally { btn.disabled = false; }
+  });
+
+  if (key) load();
+}
+</script>
+</body>
+</html>

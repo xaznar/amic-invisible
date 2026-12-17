@@ -1,0 +1,36 @@
+@import url('https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Nunito:wght@400;600;700&display=swap');
+:root{color-scheme:light dark;--bg:#fff;--card:#fbf6f1;--ink:#1d1a18;--mut:#6b625b;--red:#c8102e;--pine:#0f5132;--gold:#e0a526;--line:#eadfd4}
+@media (prefers-color-scheme:dark){:root{--bg:#14110f;--card:#211c19;--ink:#f3ede6;--mut:#b5aba2;--red:#e0384f;--pine:#6cc79a;--line:#3a322c}}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif}
+h1,h2,.big{font-family:"Baloo 2",Nunito,sans-serif;line-height:1.05;margin:0}
+header{background:var(--red);color:#fff;padding:28px 16px}
+header div{max-width:600px;margin:auto}
+header h1{font-size:clamp(34px,9vw,50px)}
+header p{margin:6px 0 0;font-weight:600;opacity:.92}
+main{max-width:600px;margin:auto;padding:20px 16px 48px}
+section{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;margin-bottom:16px}
+h2{font-size:26px;color:var(--pine);margin-bottom:8px}
+label{display:block;font-weight:700;font-size:14px;margin:12px 0 4px}
+input,select,textarea{font:inherit;font-size:16px;width:100%;min-height:44px;border:1.5px solid var(--line);border-radius:12px;padding:8px 12px;background:var(--bg);color:var(--ink)}
+textarea{min-height:110px;resize:vertical}
+button{font:inherit;font-weight:700;cursor:pointer;min-height:44px;border:0;border-radius:12px;padding:0 18px;background:var(--pine);color:#fff}
+button:disabled{opacity:.6;cursor:wait}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.go{width:100%;min-height:56px;font-size:19px;background:var(--red);margin-top:16px}
+.ghost{background:none;border:1.5px solid var(--line);color:var(--ink)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.row>select{flex:1 1 140px;width:auto}
+.note{font-size:14px;color:var(--mut);margin:8px 0 0}
+.err{color:var(--red);font-weight:700;margin:10px 0 0}
+.ok{color:var(--pine);font-weight:700;margin:10px 0 0}
+.big{font-size:clamp(40px,12vw,64px);color:var(--red);margin:8px 0 12px;overflow-wrap:anywhere}
+.code{font-family:"Baloo 2",sans-serif;font-size:44px;letter-spacing:6px;color:var(--red)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.chip{display:inline-flex;align-items:center;gap:4px;background:var(--bg);border:1.5px solid var(--line);border-radius:999px;padding:2px 4px 2px 14px;font-weight:700}
+.chip button{min-height:36px;min-width:36px;padding:0;background:none;color:var(--mut);font-size:22px}
+.list{list-style:none;padding:0;margin:0}
+.list li{display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap;padding:10px 0;border-bottom:1px solid var(--line)}
+.list small{color:var(--mut)}
+.prefs{white-space:pre-wrap;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px}
+.hide{display:none!important}

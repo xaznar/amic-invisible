@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Amigo invisible · Apúntate</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header><div><h1 id="evento">Amigo invisible</h1><p id="reglas">Apúntate y cuéntanos qué te gustaría recibir.</p></div></header>
+<main>
+  <section id="formBox">
+    <h2>Apúntate</h2>
+    <form id="f">
+      <label for="nombre">Tu nombre</label>
+      <input id="nombre" required maxlength="60" autocomplete="name">
+      <label for="email">Tu email</label>
+      <input id="email" type="email" required maxlength="120" autocomplete="email">
+      <label for="prefs">¿Qué te gustaría que te regalaran?</label>
+      <textarea id="prefs" maxlength="1000" placeholder="Ideas, tallas, colores, aficiones… y lo que NO quieres"></textarea>
+      <button class="go" id="btn">Apuntarme</button>
+      <p id="err" class="err"></p>
+    </form>
+  </section>
+
+  <section id="done" class="hide">
+    <h2>¡Ya estás dentro!</h2>
+    <p>Tu código es:</p>
+    <p class="code" id="code"></p>
+    <p>También te lo hemos enviado por email. Cuando se haga el sorteo te llegará otro email con un enlace para ver a quién le regalas.</p>
+  </section>
+
+  <section id="closed" class="hide">
+    <h2>El sorteo ya se ha hecho</h2>
+    <p>Si ya te apuntaste, mira tu email o entra en <a href="ver.html">ver mi amigo invisible</a>.</p>
+  </section>
+</main>
+<script src="config.js"></script>
+<script>
+{
+  const $ = i => document.getElementById(i);
+  api({ action: 'info' }).then(r => {
+    $('evento').textContent = r.evento;
+    $('reglas').textContent = `Presupuesto: ${r.presupuesto} · Entrega: ${r.fecha}`;
+    if (r.cerrado) { $('formBox').classList.add('hide'); $('closed').classList.remove('hide'); }
+  }).catch(() => {});
+
+  $('f').addEventListener('submit', async e => {
+    e.preventDefault();
+    $('err').textContent = '';
+    $('btn').disabled = true; $('btn').textContent = 'Apuntando…';
+    try {
+      const r = await api({ action: 'register', nombre: $('nombre').value, email: $('email').value, preferencias: $('prefs').value });
+      $('code').textContent = r.codigo;
+      $('formBox').classList.add('hide'); $('done').classList.remove('hide');
+    } catch (err) {
+      $('err').textContent = err.message;
+    } finally {
+      $('btn').disabled = false; $('btn').textContent = 'Apuntarme';
+    }
+  });
+}
+</script>
+</body>
+</html>

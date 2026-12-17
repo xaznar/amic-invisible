@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Amigo invisible · Mi resultado</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header><div><h1>Tu amigo invisible</h1><p>Solo tú puedes ver esta página. No la enseñes.</p></div></header>
+<main>
+  <section id="loading"><p>Cargando…</p></section>
+
+  <section id="login" class="hide">
+    <h2>Entra con tu código</h2>
+    <form id="f">
+      <label for="email">Tu email</label>
+      <input id="email" type="email" required autocomplete="email">
+      <label for="codigo">Tu código</label>
+      <input id="codigo" required maxlength="6" autocapitalize="characters" autocomplete="off">
+      <button class="go" id="btn">Ver</button>
+    </form>
+  </section>
+
+  <section id="pending" class="hide">
+    <h2>Aún no se ha hecho el sorteo</h2>
+    <p id="pendingTxt"></p>
+  </section>
+
+  <section id="result" class="hide">
+    <p id="hola"></p>
+    <p>Te toca regalar a</p>
+    <p class="big" id="quien"></p>
+    <h2>Lo que le gustaría</h2>
+    <p class="prefs" id="prefs"></p>
+    <p class="note" id="meta"></p>
+  </section>
+
+  <p id="err" class="err"></p>
+</main>
+<script src="config.js"></script>
+<script>
+{
+  const $ = i => document.getElementById(i);
+  const show = id => ['loading', 'login', 'pending', 'result'].forEach(x => $(x).classList.toggle('hide', x !== id));
+  const t = new URLSearchParams(location.search).get('t');
+
+  function render(r) {
+    if (r.pendiente) {
+      $('pendingTxt').textContent = `Hola ${r.nombre}, cuando el organizador haga el sorteo te llegará un email.`;
+      show('pending'); return;
+    }
+    $('hola').textContent = `Hola ${r.nombre},`;
+    $('quien').textContent = r.regalaA;
+    $('prefs').textContent = r.preferencias || 'No ha dejado preferencias. ¡Toca investigar!';
+    $('meta').textContent = `Presupuesto: ${r.presupuesto} · Entrega: ${r.fecha}`;
+    show('result');
+  }
+
+  if (t) {
+    api({ action: 'reveal', token: t }).then(render).catch(e => { $('err').textContent = e.message; show('login'); });
+  } else show('login');
+
+  $('f').addEventListener('submit', async e => {
+    e.preventDefault();
+    $('err').textContent = '';
+    $('btn').disabled = true;
+    try { render(await api({ action: 'reveal', email: $('email').value, codigo: $('codigo').value })); }
+    catch (err) { $('err').textContent = err.message; }
+    finally { $('btn').disabled = false; }
+  });
+}
+</script>
+</body>
+</html>
